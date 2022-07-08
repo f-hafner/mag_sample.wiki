@@ -34,7 +34,7 @@ python3 -m script_path.some_path.to_file.feature_script.py --option1 --option2 &
 
 
 ### Working with the database
-Many processes (=users) can read from the database simultaneously, but only one process can write at a time. Thus, if you want to write, make sure that no one else is doing so / intending to. This may need some coordination.
+Many processes (and therefore users) can read from the database simultaneously, but only one process can write at a time. Thus, if you want to write, make sure that no one else is doing so / intending to. This may need some coordination.
 
 
 In python, you can work with the database like this:
@@ -44,9 +44,12 @@ import pandas as pd
 from helpers.variables import db_file, databasepath
 from helpers.functions import analyze_db
 
+con = sqlite.connect(db_file)
+
 # process some data frame d
 
-d.to_sql(con, "tablename") # see https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_sql.html for help
+with con: # https://docs.python.org/3/library/sqlite3.html#using-the-connection-as-a-context-manager
+   d.to_sql(con, "tablename") # see https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_sql.html for help
 
 
 analyze_db(con)
